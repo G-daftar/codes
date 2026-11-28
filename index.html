@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e7c66">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-512.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}[hidden]{display:none!important}</style>
+<title>دفتر الأكواد</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow working column, two tabs (search / daily entry), big result readout */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#17201d; --muted:#5f6d68; --line:#d6dedb;
+  --accent:#0e7c66; --accent-soft:#dff1ec; --warn:#b4541a; --warn-soft:#fbeadf;
+  --f-body:"Cairo",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111715; --surface:#1a2320; --ink:#e7eeeb; --muted:#93a39d; --line:#2c3935;
+  --accent:#3cc3a3; --accent-soft:#183a32; --warn:#f0a06c; --warn-soft:#3b2619; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111715; --surface:#1a2320; --ink:#e7eeeb; --muted:#93a39d; --line:#2c3935;
+  --accent:#3cc3a3; --accent-soft:#183a32; --warn:#f0a06c; --warn-soft:#3b2619; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:1.6rem;font-weight:800;text-wrap:balance}
+.stat{color:var(--muted);font-size:.9rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px}
+.tabs button{font:inherit;font-weight:600;border:0;background:transparent;color:var(--muted);padding:10px;border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+.panel{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+label{font-weight:600;font-size:.95rem}
+.hint{color:var(--muted);font-size:.85rem;margin:0}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#code{font-family:var(--f-mono);font-size:2rem;letter-spacing:.15em;text-align:center;direction:ltr;padding:12px}
+.result{min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;
+  border-radius:10px;background:var(--accent-soft);padding:14px}
+.result .word{font-size:2.4rem;font-weight:800;line-height:1.2;word-break:break-word}
+.result .where{font-family:var(--f-mono);color:var(--muted);font-size:.85rem;direction:rtl}
+.result.empty .word{font-size:1.1rem;font-weight:600;color:var(--muted)}
+.result.bad{background:var(--warn-soft)} .result.bad .word{color:var(--warn);font-size:1.2rem}
+.alts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.alt{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.alt small{display:block;font-family:var(--f-mono);color:var(--muted);font-size:.75rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.sentence{font-size:1.4rem;font-weight:600;min-height:2em;line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.85rem;font-family:var(--f-mono);direction:ltr}
+.pages{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.pages button{font:inherit;font-family:var(--f-mono);font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 0;cursor:pointer;position:relative}
+.pages button.full{border-color:var(--accent)}
+.pages button.some{border-style:dashed;border-color:var(--accent)}
+.pages button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gridbox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);font-weight:500;padding:3px}
+td{padding:2px}
+tr th:first-child{position:sticky;right:0;z-index:1;background:var(--surface);padding-inline:6px}
+th input.lbl{width:100%;min-width:34px;text-align:center;font-family:var(--f-mono);font-weight:700;padding:5px 2px;border:1.5px solid var(--accent);color:var(--accent);background:var(--surface)}
+th.corner{font-family:var(--f-body);font-size:.65rem;line-height:1.2}
+tr th:first-child{width:46px;min-width:46px}
+tr th:first-child input.lbl{min-width:0}
+input.dup{border-color:var(--warn)!important;color:var(--warn)!important;background:var(--warn-soft)!important}
+.pnum{gap:12px}
+#pageNum{font-family:var(--f-mono);font-size:1.4rem;font-weight:700;width:6ch;text-align:center;direction:ltr;border:1.5px solid var(--accent)}
+.warnline{margin:0;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.pages button.warnp{border-color:var(--warn);color:var(--warn)}
+.pages button.warnp[aria-pressed="true"]{background:var(--warn);color:#fff}
+td input{width:100%;padding:6px 4px;font-size:.9rem;text-align:center;border-radius:5px}
+td input.filled{background:var(--accent-soft);border-color:transparent}
+.confirm{background:var(--warn-soft);border-radius:8px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toast{color:var(--accent);font-weight:600;font-size:.9rem;min-height:1.4em}
+@media (max-width:480px){.pages{grid-template-columns:repeat(5,1fr)} .result .word{font-size:2rem}}
+@media (prefers-reduced-motion:no-preference){.result{transition:background .15s}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>دفتر الأكواد</h1>
+    <span class="stat" id="stat"></span>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-find" aria-selected="true">🔎 البحث بالكود</button>
+    <button role="tab" id="tab-enter" aria-selected="false">✏️ إدخال كلام اليوم</button>
+  </div>
+
+  <!-- SEARCH -->
+  <section class="panel" id="panel-find">
+    <div class="card">
+      <label for="code">اكتبي الكود (صف ← عمود ← صفحة)</label>
+      <input id="code" inputmode="numeric" autocomplete="off" placeholder="3415">
+      <p class="hint">مثال: 3415 = صف رقم 3، عمود رقم 4، صفحة رقم 15، بالأرقام اللي إنتي كاتباها في شاشة الإدخال. اضغطي Enter عشان تضيفي الكلمة للجملة.</p>
+      <div class="result empty" id="result"><div class="word">الكلمة هتظهر هنا</div></div>
+      <div class="alts" id="alts"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <label>الجملة لحد دلوقتي</label>
+        <div class="row">
+          <button class="btn" id="undo">مسح آخر كلمة</button>
+          <button class="btn" id="copySent">نسخ</button>
+          <button class="btn danger" id="clearSent">جملة جديدة</button>
+        </div>
+      </div>
+      <div class="sentence" id="sentence"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <!-- ENTRY -->
+  <section class="panel" id="panel-enter" hidden>
+    <div class="card">
+      <label>اختاري الصفحة</label>
+      <div class="pages" id="pages"></div>
+      <p class="hint">الأزرار عليها رقم كل صفحة النهارده. الإطار الكامل = الصفحة متملية كلها، والمتقطع = جزء منها، والبرتقاني = رقم الصفحة ناقص أو متكرر.</p>
+    </div>
+
+    <div class="card">
+      <div class="row pnum">
+        <label for="pageNum">رقم الصفحة النهارده</label>
+        <input id="pageNum" inputmode="numeric" autocomplete="off" maxlength="4">
+      </div>
+      <p class="hint">اكتبي أرقام الصفوف (العمود اليمين) وأرقام الأعمدة (الصف اللي فوق) زي ما هي في الكتاب النهارده، وبعدين الكلام في الخانات. كل حاجة بتتحفظ أول ما تكتبي، وEnter ينقلك للخانة اللي بعدها. لو الجدول عندك في Excel: انسخي الكلام الـ 10×10 من غير الأرقام، والزقيه في أول خانة كلام.</p>
+      <p class="warnline" id="labelWarn" hidden></p>
+      <div class="gridbox"><table id="grid"></table></div>
+      <div class="toast" id="saved"></div>
+      <div class="row">
+        <button class="btn" id="copyLabels">نفس ترقيم الصفوف والأعمدة لكل الصفحات</button>
+        <button class="btn" id="clearPage">مسح كلام الصفحة دي</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>بداية يوم جديد</label>
+      <p class="hint">لما الأرقام تتغير، امسحي كل حاجة (الكلام وأرقام الصفحات والصفوف والأعمدة) وابدئي من الأول.</p>
+      <div class="row"><button class="btn danger" id="clearAll">مسح كل الصفحات</button></div>
+      <div class="confirm" id="confirmAll" hidden>
+        <span>متأكدة؟ هيتمسح الكلام والأرقام في الـ 20 صفحة.</span>
+        <button class="btn danger" id="yesAll">أيوه امسحي</button>
+        <button class="btn" id="noAll">لأ</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="backup">نسخة احتياطية</label>
+      <p class="hint">الكلام محفوظ على الجهاز ده بس. عشان تنقليه لجهاز تاني: انسخي النص، وعلى الجهاز التاني الزقيه هنا واضغطي "استرجاع".</p>
+      <textarea id="backup" rows="3" placeholder="الزقي النسخة هنا…" style="direction:ltr;font-family:var(--f-mono);font-size:.8rem"></textarea>
+      <div class="row">
+        <button class="btn" id="exportBtn">نسخ كل البيانات</button>
+        <button class="btn primary" id="importBtn">استرجاع</button>
+      </div>
+      <div class="toast" id="backupMsg"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const KEY='code-book-v1', P=20, N=10;
+let data={updated:null,cells:{},labels:{}};   // cells["slot-ri-ci"]="word"; labels[slot]={num,rows[],cols[]}
+let sentence=[];                               // [{word,code}]
+let curPage=1;
+
+/* Older saves used 1–10 positions: shift them down once. */
+function migrate(d){
+  if(d.v!==2){const cells={};
+    for(const [k,v] of Object.entries(d.cells||{})){const [p,r,c]=k.split('-').map(Number); cells[`${p}-${r-1}-${c-1}`]=v;}
+    d={...d,cells,v:2};}
+  d.labels=d.labels||{}; return d;}
+try{const s=localStorage.getItem(KEY); if(s) data=migrate(JSON.parse(s));}catch(e){}
+try{const s=localStorage.getItem(KEY+'-sent'); if(s) sentence=JSON.parse(s);}catch(e){}
+function save(){data.updated=new Date().toISOString(); data.v=2;
+  try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){} renderStat();}
+function saveSent(){try{localStorage.setItem(KEY+'-sent',JSON.stringify(sentence));}catch(e){}}
+const $=id=>document.getElementById(id);
+const get=(p,r,c)=>data.cells[`${p}-${r}-${c}`]||'';
+const toLatin=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const digits=()=>Array.from({length:N},(_,i)=>String(i));
+/* labels for a page slot, with defaults: page number = slot, rows/cols 0–9 */
+function L(slot){const l=data.labels[slot]||{};
+  return {num:l.num!==undefined?l.num:String(slot), rows:l.rows||digits(), cols:l.cols||digits()};}
+function setL(slot,patch){data.labels[slot]={...L(slot),...patch};}
+const same=(a,b)=>a!==''&&b!==''&&Number(a)===Number(b);
+
+function renderStat(){
+  const n=Object.values(data.cells).filter(Boolean).length;
+  let t=`${n} من 2000 كلمة`;
+  if(data.updated){const d=new Date(data.updated);
+    t+=` · آخر تعديل ${d.toLocaleDateString('ar-EG',{weekday:'long'})} ${d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}`;}
+  $('stat').textContent=t;
+}
+
+/* ---- tabs ---- */
+function tab(which){
+  const f=which==='find';
+  $('tab-find').setAttribute('aria-selected',f); $('tab-enter').setAttribute('aria-selected',!f);
+  $('panel-find').hidden=!f; $('panel-enter').hidden=f;
+  if(f){$('code').focus(); lookup();} else renderEntry();
+}
+$('tab-find').onclick=()=>tab('find'); $('tab-enter').onclick=()=>tab('enter');
+
+/* ---- lookup: first digit = row number, second = column number, rest = page number (as written in the book) ---- */
+function resolve(raw){
+  const parts=toLatin(raw).trim().split(/[^0-9]+/).filter(Boolean);
+  let r,c,p;
+  if(parts.length===3){[r,c,p]=parts;}
+  else{const s=parts.join(''); if(s.length<3) return {err:'الكود لازم يكون 3 أرقام على الأقل',sub:'أول رقم الصف، تاني رقم العمود، والباقي الصفحة'}; r=s[0]; c=s[1]; p=s.slice(2);}
+  const slots=[]; for(let s=1;s<=P;s++) if(same(L(s).num,p)) slots.push(s);
+  if(!slots.length) return {err:`مفيش صفحة رقمها ${Number(p)}`,sub:'راجعي أرقام الصفحات في شاشة الإدخال'};
+  const slot=slots[0], l=L(slot);
+  const ri=l.rows.findIndex(x=>same(x,r)), ci=l.cols.findIndex(x=>same(x,c));
+  if(ri<0) return {err:`مفيش صف رقمه ${r} في صفحة ${Number(p)}`,sub:'راجعي أرقام الصفوف في الصفحة دي'};
+  if(ci<0) return {err:`مفيش عمود رقمه ${c} في صفحة ${Number(p)}`,sub:'راجعي أرقام الأعمدة في الصفحة دي'};
+  return {slot,ri,ci,r,c,p:Number(p),dup:slots.length>1};
+}
+
+let current=null;
+function lookup(){
+  const raw=$('code').value, box=$('result'); $('alts').innerHTML=''; current=null;
+  if(!raw.trim()){box.className='result empty'; box.innerHTML='<div class="word">الكلمة هتظهر هنا</div>'; return;}
+  const x=resolve(raw);
+  if(x.err){box.className='result bad'; box.innerHTML='<div class="word"></div><div class="where"></div>';
+    box.querySelector('.word').textContent=x.err; box.querySelector('.where').textContent=x.sub; return;}
+  const w=get(x.slot,x.ri,x.ci);
+  current=w?{word:w,code:toLatin(raw).replace(/[^0-9]/g,'')}:null;
+  box.className='result'+(w?'':' bad');
+  box.innerHTML='<div class="word"></div><div class="where"></div>';
+  box.querySelector('.word').textContent=w||'الخانة دي لسه فاضية';
+  box.querySelector('.where').textContent=`صف ${x.r} · عمود ${x.c} · صفحة ${x.p}`+(x.dup?` · ⚠️ فيه أكتر من صفحة رقمها ${x.p}`:'');
+}
+$('code').addEventListener('input',lookup);
+$('code').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault(); if(current){sentence.push(current); saveSent(); renderSent(); $('code').value=''; lookup();}}
+});
+
+function renderSent(){
+  $('sentence').textContent=sentence.map(x=>x.word).join(' ')||'—';
+  $('chips').innerHTML='';
+  sentence.forEach(x=>{const s=document.createElement('span'); s.className='chip'; s.textContent=x.code||''; $('chips').appendChild(s);});
+}
+$('undo').onclick=()=>{sentence.pop(); saveSent(); renderSent();};
+$('clearSent').onclick=()=>{sentence=[]; saveSent(); renderSent(); $('code').focus();};
+$('copySent').onclick=()=>copy(sentence.map(x=>x.word).join(' '),$('copySent'));
+
+function copy(text,btn){
+  const old=btn.textContent;
+  navigator.clipboard.writeText(text).then(()=>{btn.textContent='اتنسخ ✓'; setTimeout(()=>btn.textContent=old,1500);})
+  .catch(()=>{$('backup').value=text; $('backup').select(); btn.textContent='اختاري النص وانسخيه';});
+}
+
+/* ---- entry ---- */
+function pageCount(p){let n=0; for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(get(p,r,c)) n++; return n;}
+function dupPageNums(){const m={}; for(let s=1;s<=P;s++){const n=L(s).num; if(n!=='') (m[Number(n)]=m[Number(n)]||[]).push(s);} return m;}
+function renderPages(){
+  $('pages').innerHTML=''; const dm=dupPageNums();
+  for(let p=1;p<=P;p++){const b=document.createElement('button'); const n=pageCount(p), num=L(p).num;
+    b.textContent=num===''?'؟':num;
+    b.className=(n===100?'full':n?'some':'')+((num===''||dm[Number(num)].length>1)?' warnp':'');
+    b.setAttribute('aria-pressed',p===curPage);
+    b.title=`${n}/100`; b.onclick=()=>{curPage=p; renderEntry();}; $('pages').appendChild(b);}
+}
+function checkLabels(){
+  const l=L(curPage), msgs=[];
+  const mark=(arr,prefix)=>arr.forEach((v,i)=>{const bad=v===''||arr.some((w,j)=>j!==i&&same(v,w));
+    $(prefix+i).classList.toggle('dup',bad);});
+  mark(l.rows,'lr-'); mark(l.cols,'lc-');
+  if(l.rows.some(v=>v==='')||l.cols.some(v=>v==='')) msgs.push('فيه رقم صف أو عمود فاضي.');
+  if(l.rows.some((v,i)=>l.rows.some((w,j)=>j!==i&&same(v,w)))) msgs.push('فيه رقم صف متكرر.');
+  if(l.cols.some((v,i)=>l.cols.some((w,j)=>j!==i&&same(v,w)))) msgs.push('فيه رقم عمود متكرر.');
+  const dm=dupPageNums();
+  if(l.num==='') msgs.push('اكتبي رقم الصفحة.');
+  else if(dm[Number(l.num)].length>1) msgs.push(`رقم الصفحة ${Number(l.num)} مكتوب لأكتر من صفحة.`);
+  $('labelWarn').textContent=msgs.join(' '); $('labelWarn').hidden=!msgs.length;
+  $('pageNum').classList.toggle('dup',l.num===''||(l.num!==''&&dm[Number(l.num)].length>1));
+}
+function renderEntry(){
+  renderPages(); const l=L(curPage);
+  $('pageNum').value=l.num;
+  let h='<tr><th class="corner">صف ↓<br>عمود ←</th>'+l.cols.map((v,i)=>`<th><input class="lbl" id="lc-${i}" data-lc="${i}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="رقم العمود ${i+1}"></th>`).join('')+'</tr>';
+  for(let r=0;r<N;r++){h+=`<tr><th><input class="lbl" id="lr-${r}" data-lr="${r}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="رقم الصف ${r+1}"></th>`;
+    for(let c=0;c<N;c++) h+=`<td><input id="cell-${r}-${c}" data-r="${r}" data-c="${c}" autocomplete="off"></td>`;
+    h+='</tr>';}
+  $('grid').innerHTML=h;
+  l.cols.forEach((v,i)=>$('lc-'+i).value=v); l.rows.forEach((v,i)=>$('lr-'+i).value=v);
+  $('grid').querySelectorAll('input[data-r]').forEach(i=>{const v=get(curPage,+i.dataset.r,+i.dataset.c); i.value=v; i.classList.toggle('filled',!!v);});
+  checkLabels();
+}
+let tmr;
+function flash(t){clearTimeout(tmr); $('saved').textContent=t; tmr=setTimeout(()=>{$('saved').textContent=''; renderPages();},1200);}
+function setCell(r,c,v){const k=`${curPage}-${r}-${c}`; v=v.trim(); if(v) data.cells[k]=v; else delete data.cells[k];}
+$('pageNum').addEventListener('input',e=>{const v=toLatin(e.target.value).replace(/[^0-9]/g,''); if(v!==e.target.value) e.target.value=v; setL(curPage,{num:v}); save(); checkLabels(); renderPages(); $('pageNum').focus(); flash('اتحفظ ✓');});
+$('grid').addEventListener('input',e=>{const i=e.target;
+  if(i.dataset.lr!==undefined||i.dataset.lc!==undefined){
+    const v=toLatin(i.value).replace(/[^0-9]/g,''); if(v!==i.value) i.value=v;
+    const isRow=i.dataset.lr!==undefined, idx=+(isRow?i.dataset.lr:i.dataset.lc), l=L(curPage);
+    const arr=[...(isRow?l.rows:l.cols)]; arr[idx]=v; setL(curPage,isRow?{rows:arr}:{cols:arr});
+    save(); checkLabels(); flash('اتحفظ ✓'); return;}
+  if(!i.dataset.r) return;
+  setCell(+i.dataset.r,+i.dataset.c,i.value); i.classList.toggle('filled',!!i.value.trim()); save(); flash('اتحفظ ✓');});
+$('grid').addEventListener('keydown',e=>{const i=e.target; if(e.key!=='Enter') return;
+  if(i.dataset.lc!==undefined){e.preventDefault(); const n=+i.dataset.lc+1; (n<N?$('lc-'+n):$('lr-0')).focus(); return;}
+  if(i.dataset.lr!==undefined){e.preventDefault(); const n=+i.dataset.lr+1; (n<N?$('lr-'+n):$('cell-0-0')).focus(); return;}
+  if(!i.dataset.r) return; e.preventDefault();
+  let r=+i.dataset.r,c=+i.dataset.c+1; if(c>=N){c=0;r++;} if(r>=N) return; $(`cell-${r}-${c}`).focus();});
+$('grid').addEventListener('paste',e=>{const i=e.target; if(!i.dataset.r) return;
+  const t=(e.clipboardData||window.clipboardData).getData('text'); if(!/[\t\n]/.test(t)) return;
+  e.preventDefault(); const rows=t.replace(/\r/g,'').replace(/\n$/,'').split('\n');
+  const r0=+i.dataset.r,c0=+i.dataset.c;
+  rows.forEach((line,dr)=>line.split('\t').forEach((v,dc)=>{const r=r0+dr,c=c0+dc; if(r<N&&c<N) setCell(r,c,v);}));
+  save(); renderEntry(); $('saved').textContent='اتلزق واتحفظ ✓';});
+
+function twoStep(btn,label,action){let armed=false;
+  btn.onclick=()=>{if(!armed){armed=true; btn.textContent='اضغطي تاني للتأكيد'; setTimeout(()=>{armed=false; btn.textContent=label;},3000); return;}
+    armed=false; btn.textContent=label; action();};}
+twoStep($('clearPage'),'مسح كلام الصفحة دي',()=>{for(let r=0;r<N;r++) for(let c=0;c<N;c++) delete data.cells[`${curPage}-${r}-${c}`]; save(); renderEntry();});
+twoStep($('copyLabels'),'نفس ترقيم الصفوف والأعمدة لكل الصفحات',()=>{const l=L(curPage);
+  for(let s=1;s<=P;s++) setL(s,{rows:[...l.rows],cols:[...l.cols]}); save(); renderEntry(); flash('اتنسخ الترقيم لكل الصفحات ✓');});
+$('clearAll').onclick=()=>$('confirmAll').hidden=false;
+$('noAll').onclick=()=>$('confirmAll').hidden=true;
+$('yesAll').onclick=()=>{data.cells={}; data.labels={}; sentence=[]; save(); saveSent(); renderSent(); $('confirmAll').hidden=true; curPage=1; renderEntry();};
+
+$('exportBtn').onclick=()=>copy(JSON.stringify(data),$('exportBtn'));
+$('importBtn').onclick=()=>{try{const d=JSON.parse($('backup').value); if(!d.cells) throw 0;
+  data=migrate(d); save(); renderEntry(); $('backup').value=''; $('backupMsg').textContent='اترجعت البيانات ✓';}
+  catch(e){$('backupMsg').textContent='النص ده مش نسخة صحيحة. انسخي النسخة كاملة من الجهاز التاني.';}};
+
+/* ---- start: example data the first time only ---- */
+if(!Object.keys(data.cells).length && !data.updated){
+  data.cells={'15-3-4':'مثال','15-3-5':'تجريبي','2-1-1':'امسحيني'};
+}
+document.documentElement.dir='rtl';
+renderStat(); renderSent(); $('code').value='3415'; lookup();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
