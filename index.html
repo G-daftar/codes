@@ -102,9 +102,9 @@ td input.filled{background:var(--accent-soft);border-color:transparent}
   <!-- SEARCH -->
   <section class="panel" id="panel-find">
     <div class="card">
-      <label for="code">اكتبي الكود (صف ← عمود ← صفحة)</label>
+      <label for="code">اكتب الكود (صف ← عمود ← صفحة)</label>
       <input id="code" inputmode="numeric" autocomplete="off" placeholder="3415">
-      <p class="hint">مثال: 3415 = صف رقم 3، عمود رقم 4، صفحة رقم 15، بالأرقام اللي إنتي كاتباها في شاشة الإدخال. اضغطي Enter عشان تضيفي الكلمة للجملة.</p>
+      <p class="hint">مثال: 3415 = صف رقم 3، عمود رقم 4، صفحة رقم 15، بالأرقام اللي إنت كاتبها في شاشة الإدخال. اضغط Enter عشان تضيف الكلمة للجملة.</p>
       <div class="result empty" id="result"><div class="word">الكلمة هتظهر هنا</div></div>
       <div class="alts" id="alts"></div>
     </div>
@@ -126,7 +126,7 @@ td input.filled{background:var(--accent-soft);border-color:transparent}
   <!-- ENTRY -->
   <section class="panel" id="panel-enter" hidden>
     <div class="card">
-      <label>اختاري الصفحة</label>
+      <label>اختار الصفحة</label>
       <div class="pages" id="pages"></div>
       <p class="hint">الأزرار عليها رقم كل صفحة النهارده. الإطار الكامل = الصفحة متملية كلها، والمتقطع = جزء منها، والبرتقاني = رقم الصفحة ناقص أو متكرر.</p>
     </div>
@@ -136,7 +136,7 @@ td input.filled{background:var(--accent-soft);border-color:transparent}
         <label for="pageNum">رقم الصفحة النهارده</label>
         <input id="pageNum" inputmode="numeric" autocomplete="off" maxlength="4">
       </div>
-      <p class="hint">اكتبي أرقام الصفوف (العمود اليمين) وأرقام الأعمدة (الصف اللي فوق) زي ما هي في الكتاب النهارده، وبعدين الكلام في الخانات. كل حاجة بتتحفظ أول ما تكتبي، وEnter ينقلك للخانة اللي بعدها. لو الجدول عندك في Excel: انسخي الكلام الـ 10×10 من غير الأرقام، والزقيه في أول خانة كلام.</p>
+      <p class="hint">اكتب أرقام الصفوف (العمود اليمين) وأرقام الأعمدة (الصف اللي فوق) زي ما هي في الكتاب النهارده، وبعدين الكلام في الخانات. كل حاجة بتتحفظ أول ما تكتب، وEnter ينقلك للخانة اللي بعدها. لو الجدول عندك في Excel: انسخ الكلام الـ 10×10 من غير الأرقام، والزقه في أول خانة كلام.</p>
       <p class="warnline" id="labelWarn" hidden></p>
       <div class="gridbox"><table id="grid"></table></div>
       <div class="toast" id="saved"></div>
@@ -148,19 +148,19 @@ td input.filled{background:var(--accent-soft);border-color:transparent}
 
     <div class="card">
       <label>بداية يوم جديد</label>
-      <p class="hint">لما الأرقام تتغير، امسحي كل حاجة (الكلام وأرقام الصفحات والصفوف والأعمدة) وابدئي من الأول.</p>
+      <p class="hint">لما الأرقام تتغير، امسح كل حاجة (الكلام وأرقام الصفحات والصفوف والأعمدة) وابدأ من الأول.</p>
       <div class="row"><button class="btn danger" id="clearAll">مسح كل الصفحات</button></div>
       <div class="confirm" id="confirmAll" hidden>
-        <span>متأكدة؟ هيتمسح الكلام والأرقام في الـ 20 صفحة.</span>
-        <button class="btn danger" id="yesAll">أيوه امسحي</button>
+        <span>متأكد؟ هيتمسح الكلام والأرقام في الـ 20 صفحة.</span>
+        <button class="btn danger" id="yesAll">أيوه امسح</button>
         <button class="btn" id="noAll">لأ</button>
       </div>
     </div>
 
     <div class="card">
       <label for="backup">نسخة احتياطية</label>
-      <p class="hint">الكلام محفوظ على الجهاز ده بس. عشان تنقليه لجهاز تاني: انسخي النص، وعلى الجهاز التاني الزقيه هنا واضغطي "استرجاع".</p>
-      <textarea id="backup" rows="3" placeholder="الزقي النسخة هنا…" style="direction:ltr;font-family:var(--f-mono);font-size:.8rem"></textarea>
+      <p class="hint">الكلام محفوظ على الجهاز ده بس. عشان تنقله لجهاز تاني: انسخ النص، وعلى الجهاز التاني الزقه هنا واضغط "استرجاع".</p>
+      <textarea id="backup" rows="3" placeholder="الزق النسخة هنا…" style="direction:ltr;font-family:var(--f-mono);font-size:.8rem"></textarea>
       <div class="row">
         <button class="btn" id="exportBtn">نسخ كل البيانات</button>
         <button class="btn primary" id="importBtn">استرجاع</button>
@@ -221,11 +221,11 @@ function resolve(raw){
   if(parts.length===3){[r,c,p]=parts;}
   else{const s=parts.join(''); if(s.length<3) return {err:'الكود لازم يكون 3 أرقام على الأقل',sub:'أول رقم الصف، تاني رقم العمود، والباقي الصفحة'}; r=s[0]; c=s[1]; p=s.slice(2);}
   const slots=[]; for(let s=1;s<=P;s++) if(same(L(s).num,p)) slots.push(s);
-  if(!slots.length) return {err:`مفيش صفحة رقمها ${Number(p)}`,sub:'راجعي أرقام الصفحات في شاشة الإدخال'};
+  if(!slots.length) return {err:`مفيش صفحة رقمها ${Number(p)}`,sub:'راجع أرقام الصفحات في شاشة الإدخال'};
   const slot=slots[0], l=L(slot);
   const ri=l.rows.findIndex(x=>same(x,r)), ci=l.cols.findIndex(x=>same(x,c));
-  if(ri<0) return {err:`مفيش صف رقمه ${r} في صفحة ${Number(p)}`,sub:'راجعي أرقام الصفوف في الصفحة دي'};
-  if(ci<0) return {err:`مفيش عمود رقمه ${c} في صفحة ${Number(p)}`,sub:'راجعي أرقام الأعمدة في الصفحة دي'};
+  if(ri<0) return {err:`مفيش صف رقمه ${r} في صفحة ${Number(p)}`,sub:'راجع أرقام الصفوف في الصفحة دي'};
+  if(ci<0) return {err:`مفيش عمود رقمه ${c} في صفحة ${Number(p)}`,sub:'راجع أرقام الأعمدة في الصفحة دي'};
   return {slot,ri,ci,r,c,p:Number(p),dup:slots.length>1};
 }
 
@@ -260,7 +260,7 @@ $('copySent').onclick=()=>copy(sentence.map(x=>x.word).join(' '),$('copySent'));
 function copy(text,btn){
   const old=btn.textContent;
   navigator.clipboard.writeText(text).then(()=>{btn.textContent='اتنسخ ✓'; setTimeout(()=>btn.textContent=old,1500);})
-  .catch(()=>{$('backup').value=text; $('backup').select(); btn.textContent='اختاري النص وانسخيه';});
+  .catch(()=>{$('backup').value=text; $('backup').select(); btn.textContent='اختار النص وانسخه';});
 }
 
 /* ---- entry ---- */
@@ -283,7 +283,7 @@ function checkLabels(){
   if(l.rows.some((v,i)=>l.rows.some((w,j)=>j!==i&&same(v,w)))) msgs.push('فيه رقم صف متكرر.');
   if(l.cols.some((v,i)=>l.cols.some((w,j)=>j!==i&&same(v,w)))) msgs.push('فيه رقم عمود متكرر.');
   const dm=dupPageNums();
-  if(l.num==='') msgs.push('اكتبي رقم الصفحة.');
+  if(l.num==='') msgs.push('اكتب رقم الصفحة.');
   else if(dm[Number(l.num)].length>1) msgs.push(`رقم الصفحة ${Number(l.num)} مكتوب لأكتر من صفحة.`);
   $('labelWarn').textContent=msgs.join(' '); $('labelWarn').hidden=!msgs.length;
   $('pageNum').classList.toggle('dup',l.num===''||(l.num!==''&&dm[Number(l.num)].length>1));
@@ -325,7 +325,7 @@ $('grid').addEventListener('paste',e=>{const i=e.target; if(!i.dataset.r) return
   save(); renderEntry(); $('saved').textContent='اتلزق واتحفظ ✓';});
 
 function twoStep(btn,label,action){let armed=false;
-  btn.onclick=()=>{if(!armed){armed=true; btn.textContent='اضغطي تاني للتأكيد'; setTimeout(()=>{armed=false; btn.textContent=label;},3000); return;}
+  btn.onclick=()=>{if(!armed){armed=true; btn.textContent='اضغط تاني للتأكيد'; setTimeout(()=>{armed=false; btn.textContent=label;},3000); return;}
     armed=false; btn.textContent=label; action();};}
 twoStep($('clearPage'),'مسح كلام الصفحة دي',()=>{for(let r=0;r<N;r++) for(let c=0;c<N;c++) delete data.cells[`${curPage}-${r}-${c}`]; save(); renderEntry();});
 twoStep($('copyLabels'),'نفس ترقيم الصفوف والأعمدة لكل الصفحات',()=>{const l=L(curPage);
@@ -337,11 +337,11 @@ $('yesAll').onclick=()=>{data.cells={}; data.labels={}; sentence=[]; save(); sav
 $('exportBtn').onclick=()=>copy(JSON.stringify(data),$('exportBtn'));
 $('importBtn').onclick=()=>{try{const d=JSON.parse($('backup').value); if(!d.cells) throw 0;
   data=migrate(d); save(); renderEntry(); $('backup').value=''; $('backupMsg').textContent='اترجعت البيانات ✓';}
-  catch(e){$('backupMsg').textContent='النص ده مش نسخة صحيحة. انسخي النسخة كاملة من الجهاز التاني.';}};
+  catch(e){$('backupMsg').textContent='النص ده مش نسخة صحيحة. انسخ النسخة كاملة من الجهاز التاني.';}};
 
 /* ---- start: example data the first time only ---- */
 if(!Object.keys(data.cells).length && !data.updated){
-  data.cells={'15-3-4':'مثال','15-3-5':'تجريبي','2-1-1':'امسحيني'};
+  data.cells={'15-3-4':'مثال','15-3-5':'تجريبي','2-1-1':'امسحني'};
 }
 document.documentElement.dir='rtl';
 renderStat(); renderSent(); $('code').value='3415'; lookup();
